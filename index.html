@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+  <html lang="zh-TW">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基金投資試算工具</title>
+  <style>
+  :root {
+    --primary-dark: #0a192f;
+  --primary-blue: #172a45;
+  --accent-gold: #d4af37;
+      --text-light: #f4f6f9;
+      --text-muted: #8892b0;
+  --success-green: #10b981;
+  --danger-red: #ef4444;
+      --card-bg: #112240;
+  --border-color: #233554;
+}
+body {
+    font-family: 'PingFang TC', 'Helvetica Neue', sans-serif;
+  background-color: var(--primary-dark);
+  color: var(--text-light);
+  margin: 0;
+  padding: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 900px; margin: 0 auto; }
+header {
+    text-align: center;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, var(--primary-blue), #020c1b);
+  padding: 25px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-gold);
+}
+header h1 { margin: 0 0 8px 0; font-size: 1.5rem; color: var(--accent-gold); }
+header p { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
+.risk-banner {
+    background: rgba(239,68,68,0.12);
+  border: 1.5px solid var(--danger-red);
+  color: #fecaca;
+    padding: 14px 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.risk-banner b { color: #fca5a5; }
+  .card {
+    background: var(--card-bg);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border-color);
+}
+.card h2 { font-size: 1.05rem; margin-top:0; margin-bottom:15px; padding-bottom:8px; border-bottom:1px solid var(--border-color); color: var(--text-light); }
+.form-group { margin-bottom: 14px; }
+.form-group label { display:block; margin-bottom:6px; font-weight:600; font-size:0.85rem; color: var(--text-muted); }
+.form-group input {
+  width:100%; padding:12px; background-color:var(--primary-dark); border:1px solid var(--border-color); border-radius:6px; box-sizing:border-box; font-size:1rem; color:var(--text-light);
+}
+.flex-inputs { display:flex; gap:10px; flex-wrap:wrap; }
+.flex-inputs > div { flex:1; min-width:140px; }
+  .checkbox-row { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.checkbox-row input { width:18px; height:18px; }
+.note { font-size:0.78rem; color:var(--text-muted); margin-top:6px; line-height:1.5; }
+  table.scenario-table { width:100%; border-collapse: collapse; margin-top: 10px; font-size:0.85rem; }
+table.scenario-table th, table.scenario-table td { padding:10px 6px; border-bottom:1px solid var(--border-color); text-align:right; }
+table.scenario-table th:first-child, table.scenario-table td:first-child { text-align:left; }
+table.scenario-table th { color: var(--text-muted); font-weight:600; }
+  .col-good { color: var(--success-green); font-weight:700; }
+.col-flat { color: var(--text-light); font-weight:700; }
+.col-bad { color: var(--danger-red); font-weight:700; }
+.shortfall-note { font-size:0.8rem; color:#fca5a5; margin-top:10px; padding:10px; background:rgba(239,68,68,0.08); border-radius:6px; border:1px solid rgba(239,68,68,0.25); line-height:1.5; }
+  footer { text-align:center; color:var(--text-muted); font-size:0.75rem; margin-top: 10px; padding-bottom: 20px; }
+</style>
+</head>
+<body>
+  <div class="container">
+  <header>
+      <h1>基金投資試算工具</h1>
+      <p>協助試算「投入本金」與「是否搭配貸款」在不同基金績效情境下的現金流變化</p>
+  </header>
+
+  <div class="risk-banner">
+    ⚠️ <b>風險提醒：</b>基金為投資型商品，淨值會隨市場漲跌，配息或報酬並非保證，過去績效不代表未來表現，投資可能發生本金虧損。若使用貸款資金進行投資，貸款本金與利息是必須履行的固定義務，<b>不會因基金績效不佳而減少或延後</b>；一旦基金報酬不如預期，除了可能損失投資本金外，仍需自備資金償還貸款，將放大虧損與資金壓力。本工具僅供試算參考，不構成投資建議，實際決策前請詳閱基金公開說明書並評估自身財務狀況與風險承受能力，或諮詢專業理財顧問。
+    </div>
+
+  <div class="card">
+    <h2>1. 資金來源設定</h2>
+    <div class="form-group">
+      <label>投入本金 (萬元)</label>
+      <input type="number" id="principal" value="100">
+    </div>
+    <div class="form-group">
+      <label>試算年期 (年)</label>
+      <input type="number" id="years" value="7">
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="use-loan">
+      <label for="use-loan" style="margin:0; color:var(--text-light);">此本金部分或全部來自貸款</label>
+      </div>
+      <div id="loan-fields" style="display:none;">
+        <div class="flex-inputs">
+        <div class="form-group"><label>貸款金額 (萬元)</label><input type="number" id="loan-amount" value="100"></div>
+        <div class="form-group"><label>貸款年利率 (%)</label><input type="number" id="loan-rate" value="3.5" step="0.01"></div>
+      </div>
+        <div class="note">貸款年期採用上方「試算年期」計算每月本息攤還金額，此為固定支出義務，與基金績效無關。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. 基金報酬情境設定</h2>
+    <div class="flex-inputs">
+        <div class="form-group"><label>樂觀情境年化報酬率 (%)</label><input type="number" id="rate-good" value="7" step="0.1"></div>
+          <div class="form-group"><label>持平情境年化報酬率 (%)</label><input type="number" id="rate-flat" value="0" step="0.1"></div>
+      <div class="form-group"><label>保守情境年化報酬率 (%，可為負)</label><input type="number" id="rate-bad" value="-10" step="0.1"></div>
+      </div>
+    <div class="note">以上三種情境僅為試算參考，實際基金報酬可能高於樂觀情境，也可能低於保守情境，請自行評估風險承受度。</div>
+      </div>
+
+  <div class="card">
+    <h2>3. 情境比較結果</h2>
+      <table class="scenario-table">
+          <thead>
+          <tr>
+          <th>項目</th>
+          <th class="col-good">樂觀情境</th>
+          <th class="col-flat">持平情境</th>
+          <th class="col-bad">保守情境</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>年化報酬率</td>
+            <td class="col-good" id="out-rate-good">0%</td>
+          <td class="col-flat" id="out-rate-flat">0%</td>
+          <td class="col-bad" id="out-rate-bad">0%</td>
+        </tr>
+          <tr>
+          <td>每月估計基金損益</td>
+            <td class="col-good" id="out-monthly-good">NT$0</td>
+          <td class="col-flat" id="out-monthly-flat">NT$0</td>
+          <td class="col-bad" id="out-monthly-bad">NT$0</td>
+          </tr>
+          <tr id="row-loan-pay" style="display:none;">
+            <td>每月貸款本息 (固定)</td>
+            <td id="out-loanpay-1">NT$0</td>
+          <td id="out-loanpay-2">NT$0</td>
+            <td id="out-loanpay-3">NT$0</td>
+          </tr>
+          <tr id="row-net" style="display:none;">
+          <td>每月淨現金流</td>
+            <td class="col-good" id="out-net-good">NT$0</td>
+          <td class="col-flat" id="out-net-flat">NT$0</td>
+            <td class="col-bad" id="out-net-bad">NT$0</td>
+          </tr>
+          <tr>
+            <td>試算年期累積淨現金流</td>
+            <td class="col-good" id="out-total-good">NT$0</td>
+            <td class="col-flat" id="out-total-flat">NT$0</td>
+            <td class="col-bad" id="out-total-bad">NT$0</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="shortfall-note" id="shortfall-note" style="display:none;"></div>
+    </div>
+
+    <footer>本工具為使用者輸入資料後自動試算之結果，僅供教育與參考用途，不代表任何金融機構之正式報價、承諾報酬或投資建議。</footer>
+  </div>
+
+  <script>
+  function calculatePMT(principal, annualRate, years) {
+    if (principal <= 0 || years <= 0) return 0;
+    if (annualRate <= 0) return principal / (years * 12);
+    let monthlyRate = (annualRate / 100) / 12;
+    let months = years * 12;
+    return (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+  }
+
+  function fmt(n) {
+    let sign = n >= 0 ? '+' : '-';
+    return sign + 'NT$ ' + Math.round(Math.abs(n)).toLocaleString();
+  }
+  function fmtPlain(n) {
+    return 'NT$ ' + Math.round(n).toLocaleString();
+  }
+
+  function calculate() {
+    const num = (id, fb = 0) => {
+      let el = document.getElementById(id);
+      let v = parseFloat(el.value);
+      return isNaN(v) ? fb : v;
+  };
+
+    let principal = num('principal') * 10000;
+    let years = num('years', 7);
+    let useLoan = document.getElementById('use-loan').checked;
+    document.getElementById('loan-fields').style.display = useLoan ? 'block' : 'none';
+    document.getElementById('row-loan-pay').style.display = useLoan ? '' : 'none';
+    document.getElementById('row-net').style.display = useLoan ? '' : 'none';
+
+    let loanPMT = 0;
+    if (useLoan) {
+      let loanAmt = num('loan-amount') * 10000;
+      let loanRate = num('loan-rate');
+      loanPMT = calculatePMT(loanAmt, loanRate, years);
+  }
+
+    let rGood = num('rate-good');
+    let rFlat = num('rate-flat');
+    let rBad = num('rate-bad');
+
+    document.getElementById('out-rate-good').innerText = rGood + '%';
+    document.getElementById('out-rate-flat').innerText = rFlat + '%';
+    document.getElementById('out-rate-bad').innerText = rBad + '%';
+
+    function monthlyGain(rate) { return principal * (rate / 100) / 12; }
+    let mGood = monthlyGain(rGood), mFlat = monthlyGain(rFlat), mBad = monthlyGain(rBad);
+
+    document.getElementById('out-monthly-good').innerText = fmt(mGood);
+    document.getElementById('out-monthly-flat').innerText = fmt(mFlat);
+    document.getElementById('out-monthly-bad').innerText = fmt(mBad);
+
+    let netGood = mGood, netFlat = mFlat, netBad = mBad;
+
+    if (useLoan) {
+      document.getElementById('out-loanpay-1').innerText = fmtPlain(loanPMT);
+      document.getElementById('out-loanpay-2').innerText = fmtPlain(loanPMT);
+    document.getElementById('out-loanpay-3').innerText = fmtPlain(loanPMT);
+
+      netGood = mGood - loanPMT;
+      netFlat = mFlat - loanPMT;
+      netBad = mBad - loanPMT;
+      document.getElementById('out-net-good').innerText = fmt(netGood);
+    document.getElementById('out-net-flat').innerText = fmt(netFlat);
+      document.getElementById('out-net-bad').innerText = fmt(netBad);
+
+      let noteEl = document.getElementById('shortfall-note');
+      let worstNet = Math.min(netGood, netFlat, netBad);
+      if (netBad < 0 || netFlat < 0) {
+        noteEl.style.display = 'block';
+        noteEl.innerHTML = '⚠️ 在保守情境（或持平情境）下，基金收益不足以支應每月貸款本息，可能需要每月額外自行從其他收入或存款中補足約 <b>' + fmtPlain(Math.abs(Math.min(netBad, netFlat, 0))) + '</b> 元的差額，且貸款義務會持續整個貸款年期，不會因基金表現不佳而暫停或減少。';
+  } else {
+        noteEl.style.display = 'none';
+  }
+  } else {
+      document.getElementById('shortfall-note').style.display = 'none';
+  }
+
+    let totalGood = netGood * 12 * years;
+    let totalFlat = netFlat * 12 * years;
+    let totalBad = netBad * 12 * years;
+
+    document.getElementById('out-total-good').innerText = fmt(totalGood);
+    document.getElementById('out-total-flat').innerText = fmt(totalFlat);
+    document.getElementById('out-total-bad').innerText = fmt(totalBad);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('input', calculate);
+      el.addEventListener('change', calculate);
+  });
+    calculate();
+  });
+  </script>
+  </body>
+  </html>
+  
